@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1789 — Generative Design Studio</title>
+  <script src="https://cdn.jsdelivr.net/npm/p5@1.9.4/lib/p5.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- ─── SIDEBAR ─────────────────────────────────────── -->
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <h1>1789</h1>
+      <span class="subtitle">Generative Studio</span>
+    </div>
+
+    <div class="sidebar-scroll">
+      <!-- PRESET SIZES -->
+      <section class="panel">
+        <h3 class="panel-title">Output Size</h3>
+        <div class="preset-grid">
+          <button class="preset active" data-w="1080" data-h="1080" data-label="Instagram">1080×1080<br><small>Instagram</small></button>
+          <button class="preset" data-w="1200" data-h="630" data-label="OG Image">1200×630<br><small>OG / LinkedIn</small></button>
+          <button class="preset" data-w="1920" data-h="1080" data-label="Presentation">1920×1080<br><small>16:9</small></button>
+          <button class="preset" data-w="512" data-h="512" data-label="Icon">512×512<br><small>Icon</small></button>
+          <button class="preset" data-w="1024" data-h="1024" data-label="Icon HD">1024×1024<br><small>Icon HD</small></button>
+          <button class="preset" data-w="2560" data-h="1440" data-label="Website Hero">2560×1440<br><small>Hero</small></button>
+          <button class="preset" data-w="1080" data-h="1920" data-label="Story">1080×1920<br><small>Story</small></button>
+          <button class="preset" data-w="800" data-h="800" data-label="Custom">800×800<br><small>Custom</small></button>
+        </div>
+        <div class="input-row">
+          <label>W <input type="number" id="canvasW" value="1080" min="100" max="8192" /></label>
+          <label>H <input type="number" id="canvasH" value="1080" min="100" max="8192" /></label>
+        </div>
+      </section>
+
+      <!-- GRID -->
+      <section class="panel">
+        <h3 class="panel-title">Grid</h3>
+        <div class="input-row">
+          <label>Cols <input type="range" id="gridCols" min="2" max="12" value="4" /><span id="gridColsVal">4</span></label>
+        </div>
+        <div class="input-row">
+          <label>Rows <input type="range" id="gridRows" min="2" max="12" value="4" /><span id="gridRowsVal">4</span></label>
+        </div>
+        <div class="input-row">
+          <label>Gap <input type="range" id="gridGap" min="0" max="40" value="0" /><span id="gridGapVal">0</span></label>
+        </div>
+        <div class="input-row">
+          <label>Padding <input type="range" id="gridPadding" min="0" max="100" value="0" /><span id="gridPaddingVal">0</span></label>
+        </div>
+        <label class="checkbox-label">
+          <input type="checkbox" id="showGrid" /> Show grid lines
+        </label>
+      </section>
+
+      <!-- PALETTE -->
+      <section class="panel">
+        <h3 class="panel-title">Color Palette</h3>
+        <div id="paletteSwatches" class="swatch-row"></div>
+        <div class="input-row">
+          <label>Add <input type="color" id="addColor" value="#50E3A4" /></label>
+          <button class="btn-small" id="addColorBtn">+</button>
+        </div>
+        <div class="palette-presets">
+          <button class="btn-small" data-palette="brand">1789 Brand</button>
+          <button class="btn-small" data-palette="mono">Mono</button>
+          <button class="btn-small" data-palette="warm">Warm</button>
+          <button class="btn-small" data-palette="cool">Cool</button>
+          <button class="btn-small" data-palette="mint">Mint</button>
+        </div>
+      </section>
+
+      <!-- SHAPE SETTINGS -->
+      <section class="panel">
+        <h3 class="panel-title">Shapes</h3>
+        <div class="shape-toggles" id="shapeToggles">
+          <label class="checkbox-label"><input type="checkbox" value="circle" checked /> Circle</label>
+          <label class="checkbox-label"><input type="checkbox" value="halfCircle" checked /> Half Circle</label>
+          <label class="checkbox-label"><input type="checkbox" value="quarterCircle" checked /> Quarter Circle</label>
+          <label class="checkbox-label"><input type="checkbox" value="rectangle" checked /> Rectangle</label>
+          <label class="checkbox-label"><input type="checkbox" value="triangle" checked /> Triangle</label>
+          <label class="checkbox-label"><input type="checkbox" value="diagonal" checked /> Diagonal</label>
+          <label class="checkbox-label"><input type="checkbox" value="arc" checked /> Arc</label>
+          <label class="checkbox-label"><input type="checkbox" value="cross" /> Cross</label>
+          <label class="checkbox-label"><input type="checkbox" value="diamond" /> Diamond</label>
+          <label class="checkbox-label"><input type="checkbox" value="empty" checked /> Empty</label>
+        </div>
+        <div class="input-row">
+          <label>Empty weight <input type="range" id="emptyWeight" min="0" max="80" value="25" /><span id="emptyWeightVal">25</span>%</label>
+        </div>
+        <div class="input-row">
+          <label>Shape scale <input type="range" id="shapeScale" min="50" max="100" value="100" /><span id="shapeScaleVal">100</span>%</label>
+        </div>
+      </section>
+
+      <!-- IMAGES -->
+      <section class="panel">
+        <h3 class="panel-title">Images</h3>
+        <div id="imageDropZone" class="drop-zone">
+          <span>Drop images here or click to upload</span>
+          <input type="file" id="imageInput" multiple accept="image/*" />
+        </div>
+        <div id="imageThumbs" class="thumb-row"></div>
+        <div class="input-row">
+          <label>Image probability <input type="range" id="imageProb" min="0" max="80" value="30" /><span id="imageProbVal">30</span>%</label>
+        </div>
+        <label class="checkbox-label">
+          <input type="checkbox" id="grayscaleImages" checked /> Grayscale images
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="imageOverlap" /> Allow shapes over images
+        </label>
+      </section>
+
+      <!-- COMPOSITION -->
+      <section class="panel">
+        <h3 class="panel-title">Composition</h3>
+        <label class="checkbox-label">
+          <input type="checkbox" id="allowSpan" /> Allow multi-cell spans
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="mirrorX" /> Mirror X
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="mirrorY" /> Mirror Y
+        </label>
+        <div class="input-row">
+          <label>Bg Color
+            <select id="bgColor">
+              <option value="#F2F2F2">Light (F2F2F2)</option>
+              <option value="#FFFFFF">White</option>
+              <option value="#0D0B0A">Black</option>
+              <option value="#1A1714">Ink</option>
+              <option value="#E3DDD5">Sand</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <!-- SEED -->
+      <section class="panel">
+        <h3 class="panel-title">Seed</h3>
+        <div class="input-row">
+          <input type="number" id="seedInput" value="1789" />
+          <button class="btn-small" id="lockSeed">🔒</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- ACTIONS -->
+    <div class="sidebar-actions">
+      <button class="btn-primary" id="randomize">Randomize</button>
+      <button class="btn-secondary" id="exportPNG">Export PNG</button>
+      <button class="btn-secondary" id="export2x">Export 2×</button>
+      <button class="btn-secondary" id="export4x">Export 4×</button>
+      <button class="btn-secondary" id="exportSVG">Export SVG</button>
+    </div>
+  </aside>
+
+  <!-- ─── CANVAS AREA ─────────────────────────────────── -->
+  <main id="canvas-area">
+    <div id="canvas-container"></div>
+    <div id="canvas-info"></div>
+  </main>
+
+  <script src="generator.js"></script>
+</body>
+</html>
